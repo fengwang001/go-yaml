@@ -269,3 +269,59 @@ func tokenMatches(t *token.Token, e testToken) bool {
 		t.Position.Line == e.line &&
 		t.Position.Column == e.column
 }
+
+func TestMultiLineToken_ValueLineColumnPosition(t *testing.T) {
+	tests := []struct {
+		name   string
+		src    string
+		expect []testToken
+	}{
+		{
+			name: "double quote",
+			src:  "one: \"1 2 3 4 5\"\ntwo: \"1 2\n3 4\n5\"\nthree: \"1 2 3 4\n5\"",
+			expect: []testToken{
+				{line: 1, column: 1, value: "one"},
+				{line: 1, column: 4, value: ":"},
+				{line: 1, column: 6, value: "1 2 3 4 5"},
+				{line: 2, column: 1, value: "two"},
+				{line: 2, column: 4, value: ":"},
+				{line: 2, column: 6, value: "1 2 3 4 5"},
+				{line: 5, column: 1, value: "three"},
+				{line: 5, column: 6, value: ":"},
+				{line: 5, column: 8, value: "1 2 3 4 5"},
+			},
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got := lexer.Tokenize(tc.src)
+			sort.Slice(got, func(i, j int) bool {
+				if got[i].Position.Line < got[j].Position.Line {
+					return true
+				} else if got[i].Position.Line == got[j].Position.Line {
+					return got[i].Position.Column < got[j].Position.Column
+				}
+				return false
+			})
+			sort.Slice(tc.expect, func(i, j int) bool {
+				if tc.expect[i].line < tc.expect[j].line {
+					return true
+				} else if tc.expect[i].line == tc.expect[j].line {
+					return tc.expect[i].column < tc.expect[j].column
+				}
+				return false
+			})
+			if len(got) != len(tc.expect) {
+				t.Errorf("Tokenize() token count mismatch, expected:%d got:%d", len(tc.expect), len(got))
+			}
+			for i, tok := range got {
+				if i >= len(tc.expect) {
+					break
+				}
+				if !tokenMatches(tok, tc.expect[i]) {
+					t.Errorf("Tokenize() expected:%+v got line:%d column:%d value:%s", tc.expect[i], tok.Position.Line, tok.Position.Column, tok.Value)
+				}
+			}
+		})
+	}
+}
