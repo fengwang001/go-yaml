@@ -1,5 +1,0 @@
-./decode_test.go
-./encode_test.go
-./path_test.go
-./validate_test.go
-./yaml_test.go
