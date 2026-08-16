@@ -3175,3 +3175,16 @@ func TestDecodeError(t *testing.T) {
 		})
 	}
 }
+
+func TestIssue617(t *testing.T) {
+	data := "\na: !Not [!Equals [!Ref foo, 'bar']]\n"
+	var v map[string][]any
+	if err := yaml.Unmarshal([]byte(data), &v); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(v, map[string][]any{
+		"a": {[]any{"foo", "bar"}},
+	}) {
+		t.Fatalf("found unexpected value: %v", v)
+	}
+}

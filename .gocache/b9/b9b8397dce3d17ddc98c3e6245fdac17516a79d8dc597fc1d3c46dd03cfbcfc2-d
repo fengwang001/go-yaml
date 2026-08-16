@@ -1,0 +1,5 @@
+./decode_test.go
+./encode_test.go
+./fuzz_test.go
+./path_test.go
+./yaml_test_suite_test.go
