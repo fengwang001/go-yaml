@@ -1,0 +1,8 @@
+./decode.go
+./encode.go
+./error.go
+./option.go
+./path.go
+./struct.go
+./validate.go
+./yaml.go
