@@ -1275,3 +1275,14 @@ func Example_MarshalYAML() {
 	//
 	// field: 13
 }
+
+func TestEncodeLargeFloat(t *testing.T) {
+	b, err := yaml.Marshal(map[string]float64{"v": 1000000})
+	if err != nil {
+		t.Fatal(err)
+	}
+	expected := "v: 1e+06\n"
+	if string(b) != expected {
+		t.Fatalf("expected %q but got %q", expected, string(b))
+	}
+}
